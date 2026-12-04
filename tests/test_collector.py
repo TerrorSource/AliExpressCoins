@@ -37,9 +37,12 @@ def task(**kw):
 @pytest.mark.parametrize("m, kind", [
     (task(), "browse"),
     (task(type=15, materialUrl=""), "browse"),
-    (task(mainTitle="Explore sponsored items"), None),
-    (task(materialUrl="https://s.click.aliexpress.com/adclick?x"), None),
-    (task(mainTitle="Browse surprise items"), None),
+    # Advertentietaken zijn nu "ad" (AD_TASKS staat standaard aan); zie test_ad_task_toggle.
+    (task(mainTitle="Explore sponsored items"), "ad"),
+    (task(materialUrl="https://s.click.aliexpress.com/adclick?x"), "ad"),
+    (task(mainTitle="Browse surprise items"), "ad"),
+    # Zonder pagina om te openen blijft een advertentietaak overgeslagen.
+    (task(mainTitle="Browse surprise items", materialUrl="", type=26, behaviorConfig=""), None),
     (task(mainTitle="Play Merge Boss"), None),
     (task(mainTitle="Place an order"), None),
     (task(type=7), None),
@@ -67,7 +70,7 @@ SURPRISE = task(taskId=3302001, mainTitle="Browse surprise items", type=26, mate
     (WATER, "water"),
     (SHORTCUT_TASK, "shortcut"),
     (task(type=29, materialUrl=None, behaviorConfig=json.dumps({"shortcutUrl": "https://evil.example/x"})), None),
-    (SURPRISE, None),
+    (SURPRISE, "ad"),
     (task(mainTitle="Share coins with friends", type=22, materialUrl=None), None),
     (task(mainTitle="Add & start using our widget", type=38, materialUrl=None), None),
     (task(mainTitle="Turn on notifications", type=43, materialUrl=None), None),
@@ -76,6 +79,7 @@ SURPRISE = task(taskId=3302001, mainTitle="Browse surprise items", type=26, mate
 def test_task_kind_new_types(m, kind, monkeypatch):
     monkeypatch.setattr(collector.config, "DO_WATER", True)
     monkeypatch.setattr(collector.config, "DO_SHORTCUT", True)
+    monkeypatch.setattr(collector.config, "DO_AD_TASKS", True)
     assert collector.task_kind(m)[0] == kind
 
 
@@ -86,6 +90,15 @@ def test_water_and_shortcut_are_off_by_default(monkeypatch):
     monkeypatch.setattr(collector.config, "DO_SHORTCUT", False)
     assert collector.task_kind(WATER) == (None, "Prize Land werkt alleen in de app")
     assert collector.task_kind(SHORTCUT_TASK) == (None, "telt alleen via de snelkoppeling in de app")
+
+
+def test_ad_task_toggle(monkeypatch):
+    monkeypatch.setattr(collector.config, "DO_AD_TASKS", False)
+    assert collector.task_kind(SURPRISE) == (None, "advertentietaak (AD_TASKS staat uit)")
+    monkeypatch.setattr(collector.config, "DO_AD_TASKS", True)
+    assert collector.task_kind(SURPRISE) == ("ad", None)
+    # Zonder pagina om te openen blijft de taak overgeslagen.
+    assert collector.task_kind(dict(SURPRISE, behaviorConfig="{}")) == (None, "advertentietaak zonder pagina om te openen")
 
 
 def test_shortcut_url_falls_back_to_shortcut_material():
@@ -114,7 +127,7 @@ def test_task_items_keep_tasks_that_left_the_list():
     assert items["3296002"]["state"] == "done"
     assert "999" not in items
     assert items["3336005"]["state"] == "done"
-    assert items["3302001"]["state"] == "skipped"
+    assert items["3302001"]["state"] == "failed"  # advertentietaak: wel allowed, maar deze run niet gelukt
 
 
 def test_probe_reads_task_id_of_a_completion():

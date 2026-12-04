@@ -10,8 +10,10 @@ Learned from the projects this is based on:
     coin-pc-index (mouad73/AliexpressCollecteCoins issue #2, mmzanes/ha-aliexpress-coins).
   - Tasks only count when they are started by tapping them on the coins page; opening
     their URL directly earns nothing (1khvled/aliexpress-coin-bot).
-  - Tasks with ads (sponsored items, surprise items) are never automated: a bot
-    viewing or tapping ads is fake ad traffic that advertisers pay for.
+  - Ad tasks ("Explore sponsored items", "Browse surprise items", type 0/26 with an
+    adclick.html or recommends.html URL) are automated when AD_TASKS is on (default):
+    the page is opened from the coins page, scrolled for the required seconds and only
+    the coin-collect button is tapped (mouad73/AliexpressCollecteCoins, 1khvled/aliexpress-coin-bot).
 """
 import asyncio
 import collections
@@ -41,6 +43,10 @@ PILL_XPATH = "starts-with(normalize-space(text()), '+')"
 # seconds"), type 15 is the check-in bonus. Games, orders and app-only tasks use others.
 SAFE_TASK_TYPES = {0, 15} | config.EXTRA_TASK_TYPES
 AD_RE = re.compile(r"sponsor|adclick|adpost|recommends\.html|surprise items|ad-product", re.I)
+# After the dwell time an ad page often offers its coin ("Collect 10 coins", "+10"). Only
+# that button is tapped — never products, coupons or buy buttons.
+AD_COLLECT_RE = re.compile(r"collect\D{0,30}coin|coin\D{0,30}collect|claim\D{0,30}coin|"
+                           r"receive\D{0,30}coin|\+\s*\d+\s*coins?\b", re.I)
 QUIZ_RE = re.compile(r"quiz|coinquest", re.I)
 GAME_RE = re.compile(r"merge|farm|prize land|\$0\.1|game order|place an order|purchase|widget|download the app", re.I)
 BLOCK_RE = re.compile(config.TASK_BLOCKLIST, re.I) if config.TASK_BLOCKLIST else None
@@ -401,10 +407,15 @@ def is_water_task(m):
 
 
 def task_kind(m):
-    """("browse"|"quiz"|"water"|"shortcut", None) when the bot may do it, else (None, reason)."""
+    """("browse"|"quiz"|"water"|"shortcut"|"ad", None) when the bot may do it, else (None, reason)."""
     text = " ".join(str(m.get(k) or "") for k in ("mainTitle", "secondTitle", "materialUrl", "behaviorConfig"))
     if AD_RE.search(text):
-        return None, "advertentietaak (nooit geautomatiseerd)"
+        if not config.DO_AD_TASKS:
+            return None, "advertentietaak (AD_TASKS staat uit)"
+        url = m.get("materialUrl") or behavior(m).get("url") or ""
+        if not (isinstance(url, str) and url.startswith("http")):
+            return None, "advertentietaak zonder pagina om te openen"
+        return "ad", None
     if BLOCK_RE and BLOCK_RE.search(task_title(m)):
         return None, "staat in TASK_BLOCKLIST"
     if QUIZ_RE.search(text):
@@ -498,6 +509,23 @@ async def browse(ctx, page, m):
         except PlaywrightError:
             pass
         await page.wait_for_timeout(random.randint(2200, 3800))
+
+
+async def browse_ad(ctx, page, m):
+    """Ad task (sponsored or surprise items): browse like a normal browse task, then tap
+    the coin-collect button if the page shows one. Nothing else is tapped."""
+    await browse(ctx, page, m)
+    target = ctx.pages[-1]  # some tasks open a new tab
+    for loc in (target.get_by_text(AD_COLLECT_RE), target.get_by_role("button", name=AD_COLLECT_RE)):
+        try:
+            btn = loc.filter(visible=True)
+            if await btn.count():
+                await human_pause(1.5, 4)
+                await tap(btn.first, timeout=10000)
+                await target.wait_for_timeout(6000)
+                return
+        except PlaywrightError:
+            continue
 
 
 def load_quiz_answers():
@@ -689,6 +717,8 @@ async def do_tasks(ctx, page, probe):
                     why = await do_quiz(ctx, page)
                 elif kind == "water":
                     why = await do_water(ctx, page, log)
+                elif kind == "ad":
+                    await browse_ad(ctx, page, m)
                 else:
                     await browse(ctx, page, m)
         except PlaywrightError as e:

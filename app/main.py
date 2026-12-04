@@ -405,7 +405,8 @@ async def api_status(request):
         "history": st.get("history", [])[:30],
         "cookie_import": st.get("cookie_import"),
         "settings": {"mobile_checkin": config.DO_MOBILE_CHECKIN, "pc_checkin": config.DO_PC_CHECKIN,
-                     "tasks": config.DO_TASKS, "quiz": config.DO_QUIZ, "schedule": config.SCHEDULE,
+                     "tasks": config.DO_TASKS, "quiz": config.DO_QUIZ, "ad_tasks": config.DO_AD_TASKS,
+                     "schedule": config.SCHEDULE,
                      "region": config.COIN_REGION or None, "notify": bool(config.NOTIFY_URLS)},
     })
 

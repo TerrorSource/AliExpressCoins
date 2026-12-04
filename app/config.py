@@ -48,6 +48,10 @@ DO_WATER = env_bool("PRIZE_LAND_WATER", False)
 # "Visit the page via coins shortcut": open the link the app's home-screen shortcut opens.
 # Off by default: opening that link in a browser is not counted (2026-11).
 DO_SHORTCUT = env_bool("SHORTCUT_TASK", False)
+# Advertentietaken ("Explore sponsored items", "Browse surprise items", ~20 coins per dag):
+# de browser opent de pagina, kijkt het gevraagde aantal seconden mee en tikt daarna alleen
+# op de coin-knop. Zet op false om deze taken weer over te slaan.
+DO_AD_TASKS = env_bool("AD_TASKS", True)
 TASK_BUDGET_MINUTES = env_int("TASK_BUDGET_MINUTES", 30)
 # Extra task types (numbers from the task list) to treat as "browse a page" tasks.
 EXTRA_TASK_TYPES = {int(t) for t in re.findall(r"\d+", env("EXTRA_TASK_TYPES", ""))}

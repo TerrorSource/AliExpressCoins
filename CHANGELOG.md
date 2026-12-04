@@ -4,6 +4,15 @@ Alle wijzigingen aan AliExpress Coins staan hier, nieuwste bovenaan.
 Versienummers volgen [semver](https://semver.org/lang/nl/): `MAJOR.MINOR.PATCH`.
 Het versienummer staat op één plek: `app/version.py`.
 
+## [0.1.5] - 2026-12-05
+
+### Toegevoegd
+- **Advertentietaken** ("Explore sponsored items", "Browse surprise items", type 0 met een `adclick.html`/`recommends.html`-URL, ± 20 coins per dag) worden nu automatisch gedaan (`AD_TASKS=true`, de standaard). De browser opent de taak zoals altijd vanaf de coin-pagina (tellen alleen tikken vanaf die pagina), kijkt het gevraagde aantal seconden mee met menselijke tussenpozes en tikt daarna alleen de coin-knop op de advertentiepagina ("Collect 10 coins", "+10" …). Nooit productkaarten, coupons of "buy"-knoppen. De bestaande fail-bewaking geldt ook hiervoor: een taak die AliExpress niet meetelt wordt overgeslagen. LESSIES: mouad73/AliexpressCollecteCoins en 1khvled/aliexpress-coin-bot.
+- `AD_TASKS` (standaard `true`): zet op `false` om advertentietaken weer over te slaan, zoals vroeger.
+
+### Bekend
+- De advertentiepagina's van AliExpress zijn nog niet met een ingelogd account getest. Zien ze er anders uit, dan-check: paneel-screenshot van de taak, `api/last_run.json`, en zonodig `AD_TASKS=false`.
+
 ## [0.1.4] - 2026-12-04
 
 ### Opgelost

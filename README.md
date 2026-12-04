@@ -15,7 +15,7 @@ Elke run doet, in deze volgorde:
 | Stap | Wat | Coins (indicatie) |
 | --- | --- | --- |
 | **Mobiele check-in** | De dagelijkse check-in van de app (`m.aliexpress.com/p/coin-index`), met telefoon-emulatie (Pixel 7). | 10 → 50 per dag, oplopend met je reeks |
-| **Taken** | De taken onder "Earn more coins" die alleen een pagina openen of bekijken: Super discounts (3×), Recently viewed, Coins Savings Recap, Search, Coupons & credits, de +1 check-in-bonus. Na elke taak wordt de lijst opnieuw geladen, want een afgeronde taak ontgrendelt vaak een nieuwe. | ± 30–45 per dag |
+| **Taken** | De taken onder "Earn more coins" die alleen een pagina openen of bekijken: Super discounts (3×), Recently viewed, Coins Savings Recap, Search, Coupons & credits, de +1 check-in-bonus. Advertentietaken ("Explore sponsored items", "Browse surprise items") worden ook gedaan zolang `AD_TASKS` aan is (standaard): de pagina openen, meekijken en alleen de coin-knop tikken. Na elke taak wordt de lijst opnieuw geladen, want een afgeronde taak ontgrendelt vaak een nieuwe. | ± 30–45 per dag, plus ± 20 voor advertentietaken |
 | **Dagelijkse quiz** | Beantwoordt de quiz. Een fout antwoord wordt onthouden, zodat de volgende keer een ander antwoord gekozen wordt. | 1–5 |
 | **Website check-in** | De aparte check-in op de PC-site (`www.aliexpress.com/p/coin-pc-index`). Dit is de wens uit [issue #2](https://github.com/mouad73/AliexpressCollecteCoins/issues/2), maar dan andersom: de app-check-in en de website-check-in zijn twee losse beloningen, en deze container doet ze allebei. Bij sommige accounts en regio's toont de PC-pagina alleen een QR-code. Dan meldt het paneel "niet beschikbaar". | wisselt |
 
@@ -25,9 +25,6 @@ ingecheckt. Runs zijn idempotent: een tweede run op dezelfde dag doet alleen wat
 
 ### Wat het bewust níet doet
 
-- **Advertentietaken** ("Explore sponsored items", "Browse surprise items"). Een bot die
-  advertenties bekijkt of aanklikt is nepverkeer waar adverteerders voor betalen. Dat zijn ± 20
-  coins per dag die je zelf kunt doen via de loginbrowser in het paneel.
 - **Spellen en bestellingen** (Merge Boss, "Items at $0.1", taken die een aankoop vragen). Die
   werken alleen in de app of kosten geld.
 - **Alleen-in-de-app-taken.** "Water to win" (Prize Land toont op de website alleen "Install App"),
@@ -114,6 +111,7 @@ Zet ze onder `environment:` in je compose-bestand, of in `.env` bij de dev-compo
 | `JITTER_MINUTES` | `20` | Willekeurige vertraging per run. |
 | `RUN_ON_START` | `true` | Bij het opstarten meteen een run als vandaag nog niet is ingecheckt. |
 | `MOBILE_CHECKIN` / `PC_CHECKIN` / `TASKS` / `QUIZ` | `true` | Onderdelen aan of uit zetten. |
+| `AD_TASKS` | `true` | Advertentietaken ("Explore sponsored items", "Browse surprise items", ± 20 coins per dag) automatisch doen: de pagina openen, het gevraagde aantal seconden meekijken en alleen de coin-knop tikken. Zet op `false` om ze weer over te slaan. |
 | `PRIZE_LAND_WATER` / `SHORTCUT_TASK` | `false` | De taken "Water to win" en "Visit the page via coins shortcut" toch proberen. Werkt nu alleen in de app. |
 | `TASK_BUDGET_MINUTES` | `30` | Maximale tijd voor de taken per run. |
 | `TASK_BLOCKLIST` | leeg | Regex: taken met een titel die hierop lijkt worden overgeslagen. |
