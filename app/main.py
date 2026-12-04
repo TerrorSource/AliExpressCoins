@@ -176,7 +176,7 @@ async def do_run(only=None, manual=False):
                 result = await collector.run(pw, only)
         except Exception as e:
             result = {"started": now().isoformat(timespec="seconds"), "finished": now().isoformat(timespec="seconds"),
-                      "mobile": {"status": "error", "detail": f"{type(e).__name__}: {e}"[:500]}}
+                      "mobile": {"status": "error", "detail": collector.error_text(e)}}
         finally:
             state.update(running=False, phase=None)
         record(result)
@@ -435,16 +435,26 @@ async def last_run_json(request):
 
 
 async def health(request):
+    if request.app["xvfb"].poll() is not None:  # without a display nothing works: show it as unhealthy
+        return web.Response(status=503, text="Xvfb is gestopt")
     return web.Response(text="ok")
 
 
 async def on_startup(app):
     os.makedirs(config.PROFILE, exist_ok=True)
     os.makedirs(config.RUNS, exist_ok=True)
+    # /tmp survives a container restart: a stale X lock makes Xvfb refuse to start, and then
+    # every run and the login browser fail.
+    n = config.DISPLAY.lstrip(":").split(".")[0]
+    for path in (f"/tmp/.X{n}-lock", f"/tmp/.X11-unix/X{n}"):
+        if os.path.lexists(path):
+            os.remove(path)
     app["xvfb"] = subprocess.Popen(
         ["Xvfb", config.DISPLAY, "-screen", "0", f"{config.SCREEN_W}x{config.SCREEN_H}x24", "-nolisten", "tcp"],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     await asyncio.sleep(1)
+    if app["xvfb"].poll() is not None:
+        log("FOUT: Xvfb start niet; runs en de loginbrowser werken niet. Herstart de container.")
     if not config.PANEL_PASSWORD:
         log("LET OP: PANEL_PASSWORD is niet gezet. Iedereen die poort", config.PORT,
             "kan bereiken, kan je AliExpress-sessie gebruiken.")

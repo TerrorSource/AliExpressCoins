@@ -4,6 +4,12 @@ Alle wijzigingen aan AliExpress Coins staan hier, nieuwste bovenaan.
 Versienummers volgen [semver](https://semver.org/lang/nl/): `MAJOR.MINOR.PATCH`.
 Het versienummer staat op één plek: `app/version.py`.
 
+## [0.1.4] - 2026-12-04
+
+### Opgelost
+- **Na een herstart van de container werkte niets meer.** Na een herstart bleef het lockbestand van het virtuele scherm (`/tmp/.X99-lock`) staan. Xvfb startte daardoor niet, elke run faalde met `TargetClosedError` en "Connect" in de loginbrowser deed niets. Het lockbestand wordt nu bij het opstarten opgeruimd. Start Xvfb toch niet, dan staat dat in de log en meldt `/health` de container als unhealthy.
+- Bij een lange foutmelding toont het paneel nu ook het einde. Daar zet Playwright de echte oorzaak.
+
 ## [0.1.3] - 2026-11-16
 
 ### Opgelost

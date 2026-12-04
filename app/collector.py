@@ -181,6 +181,12 @@ class Probe:
 # ---------------------------------------------------------------- browser
 
 
+def error_text(e):
+    """The error, shortened. Keeps the end: Playwright puts the real cause after the long launch command."""
+    s = f"{type(e).__name__}: {e}"
+    return s if len(s) <= 500 else f"{s[:150]} … {s[-350:]}"
+
+
 def clear_profile_locks():
     for name in ("SingletonLock", "SingletonCookie", "SingletonSocket"):
         path = f"{config.PROFILE}/{name}"
@@ -792,10 +798,10 @@ async def run(pw, only=None):
                 try:
                     result["tasks"] = await do_tasks(ctx, page, probe)
                 except Exception as e:  # the tasks must never spoil a good check-in
-                    result["tasks"] = {"error": f"{type(e).__name__}: {e}"[:500], "items": [], "earned": 0}
+                    result["tasks"] = {"error": error_text(e), "items": [], "earned": 0}
                 await shot(page, "tasks")
         except Exception as e:
-            result["mobile"] = result["mobile"] or {"status": "error", "detail": f"{type(e).__name__}: {e}"[:500]}
+            result["mobile"] = result["mobile"] or {"status": "error", "detail": error_text(e)}
             await shot(page, "mobile")
         finally:
             texts["mobile"] = (await page_text(page, timeout=10000) or "")[:5000]
@@ -808,7 +814,7 @@ async def run(pw, only=None):
         try:
             result["pc"] = await pc_checkin(page, probe)
         except Exception as e:
-            result["pc"] = {"status": "error", "detail": f"{type(e).__name__}: {e}"[:500]}
+            result["pc"] = {"status": "error", "detail": error_text(e)}
             await shot(page, "pc")
         finally:
             texts["pc"] = (await page_text(page, timeout=10000) or "")[:5000]

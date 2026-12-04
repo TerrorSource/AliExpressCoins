@@ -204,3 +204,10 @@ def test_pc_app_only_page():
     text = "Coins\nCollect, shop and save\nEarn more coins on app\n1. Download and open the AliExpress app"
     assert collector.PC_APP_ONLY_RE.search(text)
     assert not collector.BUTTON_RE.match("Collect, shop and save")
+
+
+def test_error_text_keeps_the_cause_at_the_end():
+    e = RuntimeError("closed\n<launching> " + "--flag " * 200 + "\n[err] Missing X server or $DISPLAY")
+    s = collector.error_text(e)
+    assert len(s) < 520 and s.startswith("RuntimeError: closed") and s.endswith("Missing X server or $DISPLAY")
+    assert collector.error_text(ValueError("kort")) == "ValueError: kort"
