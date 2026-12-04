@@ -4,6 +4,11 @@ Alle wijzigingen aan AliExpress Coins staan hier, nieuwste bovenaan.
 Versienummers volgen [semver](https://semver.org/lang/nl/): `MAJOR.MINOR.PATCH`.
 Het versienummer staat op één plek: `app/version.py`.
 
+## [0.1.6] - 2026-12-05
+
+### Gewijzigd
+- **Dependencies bijgewerkt** (Dependabot PR's #1 en #2): Playwright 1.65.2 → 1.65.3 (ook het basis-image, die blijft op één lijn met de playwright-versie) en Apprise 1.13.1 → 2.3.0. Apprise is een majeure sprong; de gebruikte API (`Apprise().add(url).notify(...)`) is ongewijzigd, maar check na de deploy één keer of je meldingen nog aankomen.
+
 ## [0.1.5] - 2026-12-05
 
 ### Toegevoegd
