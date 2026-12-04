@@ -1,6 +1,6 @@
 # Playwright's image ships Chromium and its system libraries (amd64 and arm64).
 # Keep this version equal to playwright in requirements.txt.
-FROM mcr.microsoft.com/playwright/python:v1.65.2-noble
+FROM mcr.microsoft.com/playwright/python:v1.65.3-noble
 
 # TINI_SUBREAPER: tini also reaps orphans when it is not PID 1 (compose `init: true`).
 ENV DEBIAN_FRONTEND=noninteractive \
